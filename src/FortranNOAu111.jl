@@ -9,7 +9,7 @@ using StaticArrays: SMatrix
 
 const libtullynoau111 = "tullynoau111"
 
-struct FortranNOAu111Model <: NQCModels.DiabaticModels.DiabaticModel
+struct FortranNOAu111Model <: NQCModels.QuantumModels.QuantumModel
     x::Matrix{Cdouble}
     nn::Matrix{Cint}
     N::Cint
@@ -163,6 +163,15 @@ function NQCModels.potential(model::FortranNOAu111Model, r::AbstractMatrix)
     return Hermitian(SMatrix{2,2}(v11, v12, v12, v22))
 
     return V
+end
+
+function NQCModels.potential!(model::FortranNOAu111Model, V,::Hermitian, r::AbstractMatrix)
+    evaluate_energy_force_func!(model, r)
+
+    V.data[1,1] = get_neutral_element(model)
+    V.data[1,2] = get_coupling_element(model)
+    V.data[2,2] = get_ion_element(model)
+    return nothing
 end
 
 function NQCModels.derivative!(model::FortranNOAu111Model, D::AbstractMatrix{<:Hermitian}, r::AbstractMatrix)
